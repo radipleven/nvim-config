@@ -1,12 +1,36 @@
-# AstroNvim Template
+# nvim-config
 
-**NOTE:** This is for AstroNvim v6+
+My personal [AstroNvim](https://github.com/AstroNvim/AstroNvim) configuration (v6+).
 
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
+## Prerequisites: install Neovim (0.10+)
 
-## Installation
+AstroNvim needs a current Neovim. Do **not** use `apt install neovim` on
+Debian/Ubuntu — the packaged version is too old, and a partial manual install
+can leave Neovim without its runtime (symptom: `module 'vim.uri' not found`,
+`Can't open .../syntax/syntax.vim`).
 
-#### Make a backup of your current nvim and shared folder
+Install from the official tarball so the binary and its `share/nvim/runtime`
+stay together:
+
+```shell
+cd /tmp
+curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
+sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
+sudo ln -s /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
+```
+
+Verify before continuing:
+
+```shell
+which nvim            # /usr/local/bin/nvim
+nvim --version | head -1
+nvim --clean          # opens with no errors; :q to exit
+```
+
+Note: this manual install does not auto-update. Re-run the tarball steps to
+upgrade; apt/dnf will not manage it.
+
+## Back up any existing nvim config
 
 ```shell
 mv ~/.config/nvim ~/.config/nvim.bak
@@ -15,20 +39,30 @@ mv ~/.local/state/nvim ~/.local/state/nvim.bak
 mv ~/.cache/nvim ~/.cache/nvim.bak
 ```
 
-#### Create a new user repository from this template
-
-Press the "Use this template" button above to create a new repository to store your user configuration.
-
-You can also just clone this repository directly if you do not want to track your user configuration in GitHub.
-
-#### Clone the repository
+## Clone this repo
 
 ```shell
-git clone https://github.com/radipleven/nvim-config.git ~/.config/nvim
+git clone git@github.com:radipleven/nvim-config.git ~/.config/nvim
 ```
 
-#### Start Neovim
+## Start Neovim
 
 ```shell
 nvim
 ```
+
+First launch bootstraps lazy.nvim and installs every plugin pinned in
+`lazy-lock.json`. This takes a minute. Then:
+
+- `:Lazy restore` — force all plugins to the exact commits in the lockfile
+- `:checkhealth` — flags missing external tools (node, ripgrep, C compiler for treesitter)
+
+## Plugin lockfile workflow
+
+`lazy-lock.json` pins exact plugin versions and is tracked in git.
+
+- `:Lazy update` pulls newer commits and rewrites the lockfile → commit the change
+- `:Lazy restore` reads the lockfile and pulls plugins back to those commits
+
+Update writes the file, restore reads it. Commit the lockfile after every update
+so other machines reproduce the same versions.
